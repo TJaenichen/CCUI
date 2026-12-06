@@ -6,12 +6,14 @@ CCUI is a WPF desktop app. Every session is a real `claude` process in its own t
 itself with transparency, a background image, colour emoji and Windows Terminal colour schemes. Around the
 terminals, CCUI reads the session transcripts and shows what is going on: which sessions are working, waiting
 for you or running subagents, how much context each one has used, and every prompt, response and tool call in a
-detail view. Close it and open it again later and everything is back: the sessions, the pane layout and the
-window.
+detail view. Sessions live in folders of your own, settings change live from a settings page, plugins can add
+their own panels and follow every session, and it updates itself from GitHub releases. Close it and open it again
+later and everything is back: the sessions, the pane layout and the window.
 
-![Four Claude Code sessions tiled in CCUI: session list on the left, per-session stats and activity meters in each pane header, acrylic and a background image behind the terminals](docs/images/screenshot.png)
+![Four Claude Code sessions tiled in CCUI: the folder tree and the Globe plugin on the left, per-session stats and activity meters in each pane header, the animated mesh behind the terminals](docs/images/screenshot.png)
 
-*Demo mode, so no tokens were spent on this picture.*
+*Demo mode, so no tokens were spent on this picture. The globe is a plugin, the landscape behind the panes is the
+optional animated mesh.*
 
 ## Why native
 
@@ -67,13 +69,20 @@ window.
 - **Fonts and cursor.** Font family, size, weight, fallback fonts, line height, cursor shape and blink, bold
   rendering, built-in glyphs for box drawing, and colour emoji on or off.
 - **Accent and focus.** An accent colour for the active tab and a coloured border on the focused pane.
-- **Plugins.** Drop a DLL into `%LOCALAPPDATA%\CCUI\plugins\<Name>\` and it can add its own panels above or below
-  the session list and follow every session: state changes, prompts, responses, tool calls and results. The
-  contract is one small assembly, and a globe with local times ships as the example; see
+- **A settings page.** `Ctrl+,` opens it. Fonts, colours, backdrop, opacity, the mesh and key bindings change in
+  every open pane as soon as you save; Claude Code options apply to the next session. It writes only what you
+  changed to a personal file that survives updates.
+
+### Extend it
+
+- **Plugins.** A plugin is a DLL in `%LOCALAPPDATA%\CCUI\plugins\<Name>\` (or shipped next to the exe) that
+  implements one small interface. It can add its own panels above or below the session list and follow every
+  session: opened, changed and closed, and every prompt, response, thinking block, tool call and result as it
+  lands in the transcript. The contract is one assembly with no other dependency on CCUI; see
   [docs/plugins.md](docs/plugins.md).
-- **A settings page.** `Ctrl+,` opens it. Fonts, colours, backdrop, opacity and key bindings change in every open
-  pane as soon as you save; Claude Code options apply to the next session. It writes only what you changed to a
-  personal file that survives updates.
+- **The Globe.** The plugin that ships with CCUI: a globe lit for day and night as of now, a marker per place,
+  and each place's local time underneath. Spin it with the mouse, click to pause it, and set your own places in
+  the settings file.
 
 ### Keyboard first
 
@@ -128,8 +137,11 @@ dotnet run --project src/CCUI.App -- --Demo:Enabled=true
 
 ## Configure it
 
-Everything is in `src/CCUI.App/appsettings.json`, with Windows Terminal's names and units where they apply. Put
-personal overrides in `%LOCALAPPDATA%\CCUI\appsettings.user.json`; they are read last and survive updates:
+The settings page (`Ctrl+,`, or the gear in the title bar) covers the terminal look, the window, Claude Code's
+command line, the session list, key bindings, the workspace, updates and plugins, and saves only what you changed
+to `%LOCALAPPDATA%\CCUI\appsettings.user.json`. That file is also yours to edit by hand, with Windows Terminal's
+names and units where they apply, and it is read last and survives updates. The defaults are in
+`src/CCUI.App/appsettings.json`:
 
 ```jsonc
 {

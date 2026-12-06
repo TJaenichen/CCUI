@@ -79,7 +79,10 @@ single click instead of a double click (the click selects it either way).
 **Appearance**: `Backdrop` (Acrylic, Mica, MicaAlt, None; Windows 11), `WindowTint` (#AARRGGBB over the
 backdrop), `AccentColor`, `FocusBorderColor`, `FocusBorderThickness`, `MeterDecayMilliseconds`,
 `MeterPeakHoldMilliseconds`, `Animations` (the working spinner and the mesh: `On`, `Off`, or `System` to follow
-Windows' "Show animations"; not the default because Remote Desktop sessions report animations as off).
+Windows' "Show animations"; not the default because Remote Desktop sessions report animations as off), and
+`FreezeOnRemoteDesktop` (on by default: whatever `Animations` says, nothing animates while CCUI is shown over Remote
+Desktop; the session type is checked at start, whenever the window gains or loses focus, and when Windows reports a
+session switch, so a session taken over from the console freezes and one taken back resumes).
 
 `Appearance:Mesh` is an optional animated background: a dotted landscape in perspective behind the whole window,
 lifted by a slowly wandering swell with translucent coloured faces where it rises. `Enabled` (off by default),

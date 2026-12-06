@@ -14,6 +14,7 @@ using CCUI.Core.ViewModels;
 using CCUI.Core.Workspace;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Win32;
 
 namespace CCUI.App.Views;
 
@@ -28,6 +29,7 @@ public partial class MainWindow : Window
     private readonly WorkspaceState? _saved;
     private readonly Func<SettingsWindow> _settingsFactory;
     private SettingsWindow? _settings;
+    private AppearanceOptions? _appearance;
     private bool _closeConfirmed;
 
     public MainWindow(
@@ -80,6 +82,13 @@ public partial class MainWindow : Window
             Close();
         };
         StateChanged += (_, _) => Root.Margin = WindowState == WindowState.Maximized ? MaximizedInset() : default;
+
+        // The session can move between the console and Remote Desktop while CCUI runs: look again whenever focus
+        // comes or goes, and when Windows says so.
+        Activated += (_, _) => RefreshAnimations();
+        Deactivated += (_, _) => RefreshAnimations();
+        SystemEvents.SessionSwitch += OnSessionSwitch;
+        Closed += (_, _) => SystemEvents.SessionSwitch -= OnSessionSwitch;
     }
 
     /// <summary>Arranges all docked sessions in a grid: columns of up to three panes, side by side.</summary>
@@ -106,10 +115,11 @@ public partial class MainWindow : Window
         _settings.Show();
     }
 
-    /// <summary>Applies the window-level appearance settings that do not need the window handle: the animated mesh.
-    /// Called at start and again when the settings change.</summary>
+    /// <summary>Applies the window-level appearance settings that do not need the window handle: the animated mesh
+    /// and whether anything animates at all. Called at start and again when the settings change.</summary>
     public void ApplyAppearance(AppearanceOptions appearance)
     {
+        _appearance = appearance;
         var mesh = appearance.Mesh;
         Mesh.Strength = mesh.Strength;
         Mesh.Speed = mesh.Speed;
@@ -117,14 +127,28 @@ public partial class MainWindow : Window
         Mesh.FrameRate = mesh.FrameRate;
         Mesh.PrimaryColor = ThemeResources.ParseColor(mesh.PrimaryColor, Color.FromRgb(0xFF, 0x3B, 0x5C));
         Mesh.SecondaryColor = ThemeResources.ParseColor(mesh.SecondaryColor, Color.FromRgb(0x3B, 0xB3, 0xFF));
-        Mesh.IsAnimated = appearance.Animations.Trim().ToUpperInvariant() switch
-        {
-            "OFF" => false,
-            "SYSTEM" => SystemParameters.ClientAreaAnimation,
-            _ => true,
-        };
         Mesh.Visibility = mesh.Enabled ? Visibility.Visible : Visibility.Collapsed;
+        RefreshAnimations();
     }
+
+    /// <summary>Re-evaluates the animation setting against the current session (console or Remote Desktop) and
+    /// pushes the answer to the spinners and the mesh.</summary>
+    private void RefreshAnimations()
+    {
+        if (_appearance is null)
+        {
+            return;
+        }
+
+        var enabled = AnimationPolicy.Enabled(_appearance);
+        Mesh.IsAnimated = enabled;
+        if (Application.Current is { } app && (app.Resources["AnimationsEnabled"] is not bool current || current != enabled))
+        {
+            app.Resources["AnimationsEnabled"] = enabled;
+        }
+    }
+
+    private void OnSessionSwitch(object sender, SessionSwitchEventArgs e) => Dispatcher.BeginInvoke(RefreshAnimations);
 
     /// <summary>Applies the configured backdrop; called at start and again when the setting changes.</summary>
     public void ApplyBackdrop(string backdrop)

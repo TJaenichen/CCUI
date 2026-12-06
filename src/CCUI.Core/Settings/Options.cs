@@ -166,6 +166,10 @@ public sealed class AppearanceOptions
     /// </summary>
     public string Animations { get; set; } = "On";
 
+    /// <summary>Freeze the spinner and the mesh while CCUI is shown over Remote Desktop, where every frame crosses the
+    /// wire. Checked at start, whenever the window gains or loses focus, and when Windows reports a session switch.</summary>
+    public bool FreezeOnRemoteDesktop { get; set; } = true;
+
     /// <summary>The animated mesh behind the terminals.</summary>
     public MeshBackgroundOptions Mesh { get; set; } = new();
 }

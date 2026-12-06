@@ -25,6 +25,16 @@
     <PackageReference Include="Velopack" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Plugins that ship with the app are built first and copied under plugins\<Name>\ next to CCUI.exe below. -->
+    <ProjectReference Include="..\Plugins\Globe\Globe.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+  <Target Name="CopyBundledPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <BundledPluginFiles Include="..\Plugins\Globe\bin\$(Configuration)\net10.0-windows\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundledPluginFiles)" DestinationFiles="@(BundledPluginFiles->'$(OutDir)plugins\Globe\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <ItemGroup>
     <ProjectReference Include="..\CCUI.Core\CCUI.Core.csproj" />
     <ProjectReference Include="..\CCUI.Plugins\CCUI.Plugins.csproj" />
     <ProjectReference Include="..\CCUI.Terminal.Wpf\CCUI.Terminal.Wpf.csproj" />

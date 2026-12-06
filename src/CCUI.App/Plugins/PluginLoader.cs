@@ -33,24 +33,36 @@ public sealed class PluginLoader(IOptions<PluginOptions> options, IConfiguration
             return;
         }
 
-        Load(DirectoryPath);
-        foreach (var extra in options.Value.Directories)
-        {
-            Load(Environment.ExpandEnvironmentVariables(extra));
-        }
+        // The user's folder first, then the configured ones, then the plugins that ship next to the exe: an earlier
+        // folder of the same name hides a later one, so a copy in the user's folder overrides a bundled plugin.
+        var roots = new List<string> { DirectoryPath };
+        roots.AddRange(options.Value.Directories.Select(Environment.ExpandEnvironmentVariables));
+        roots.Add(AppHost.BundledPluginsDirectory);
+        Load([.. roots]);
     }
 
-    /// <summary>Loads every plugin folder under <paramref name="root"/>.</summary>
-    public void Load(string root)
+    /// <summary>Loads every plugin folder under the roots, first root first; a folder name already seen in an earlier
+    /// root is skipped.</summary>
+    public void Load(params string[] roots)
     {
-        if (!Directory.Exists(root))
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var root in roots)
         {
-            return;
-        }
+            if (!Directory.Exists(root))
+            {
+                continue;
+            }
 
-        foreach (var folder in Directory.GetDirectories(root).Order(StringComparer.OrdinalIgnoreCase))
-        {
-            LoadFolder(folder);
+            foreach (var folder in Directory.GetDirectories(root).Order(StringComparer.OrdinalIgnoreCase))
+            {
+                if (!seen.Add(Path.GetFileName(folder)))
+                {
+                    _logger.LogDebug("Skipping {Folder}: a plugin of that name was already loaded from an earlier folder", folder);
+                    continue;
+                }
+
+                LoadFolder(folder);
+            }
         }
     }
 

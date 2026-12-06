@@ -69,7 +69,8 @@ window.
 - **Accent and focus.** An accent colour for the active tab and a coloured border on the focused pane.
 - **Plugins.** Drop a DLL into `%LOCALAPPDATA%\CCUI\plugins\<Name>\` and it can add its own panels above or below
   the session list and follow every session: state changes, prompts, responses, tool calls and results. The
-  contract is one small assembly; see [docs/plugins.md](docs/plugins.md).
+  contract is one small assembly, and a globe with local times ships as the example; see
+  [docs/plugins.md](docs/plugins.md).
 - **A settings page.** `Ctrl+,` opens it. Fonts, colours, backdrop, opacity and key bindings change in every open
   pane as soon as you save; Claude Code options apply to the next session. It writes only what you changed to a
   personal file that survives updates.

@@ -79,14 +79,47 @@ public sealed class PluginTests(WpfFixture wpf)
 
             window.Close();
             await shell.DisposeAsync();
-            try
-            {
-                Directory.Delete(root, recursive: true);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // The loaded DLL stays locked for the life of the process.
-            }
+            TryDelete(root);
         });
+    }
+
+    /// <summary>The user's plugin folder comes before the bundled one, so a plugin found in both loads once, from the first.</summary>
+    [Fact]
+    public Task TheFirstFolderWinsWhenTwoHoldAPluginOfTheSameName()
+    {
+        return wpf.Run(() =>
+        {
+            var first = Path.Combine(Path.GetTempPath(), "ccui-plugin-first-" + Guid.NewGuid().ToString("N"));
+            var second = Path.Combine(Path.GetTempPath(), "ccui-plugin-second-" + Guid.NewGuid().ToString("N"));
+            foreach (var root in new[] { first, second })
+            {
+                Directory.CreateDirectory(Path.Combine(root, "TestPlugin"));
+                File.Copy(typeof(PluginTests).Assembly.Location, Path.Combine(root, "TestPlugin", "TestPlugin.dll"));
+            }
+
+            using var host = AppHost.Build(["--Demo:Enabled=true", "--Workspace:RestoreOnStartup=false", "--Appearance:Backdrop=None"]);
+            var loader = host.Services.GetRequiredService<PluginLoader>();
+            loader.Load(first, second);
+
+            var good = Assert.Single(loader.Plugins, p => p.Name == "Good");
+            Assert.StartsWith(first, good.Path, StringComparison.OrdinalIgnoreCase);
+            Assert.Single(host.Services.GetRequiredService<PluginHub>().BottomPanels);
+
+            TryDelete(first);
+            TryDelete(second);
+            return Task.CompletedTask;
+        });
+    }
+
+    private static void TryDelete(string folder)
+    {
+        try
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // A loaded DLL stays locked for the life of the process.
+        }
     }
 }

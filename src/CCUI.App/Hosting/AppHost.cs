@@ -30,6 +30,9 @@ public static class AppHost
     /// <summary>Each subfolder holds one plugin; see docs/plugins.md.</summary>
     public static string PluginsDirectory { get; } = Path.Combine(DataDirectory, "plugins");
 
+    /// <summary>The plugins that ship with the app, next to the exe; a same-named folder in <see cref="PluginsDirectory"/> wins.</summary>
+    public static string BundledPluginsDirectory { get; } = Path.Combine(AppContext.BaseDirectory, "plugins");
+
     public static IHost Build(string[] args)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings

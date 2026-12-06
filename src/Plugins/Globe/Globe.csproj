@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A plugin that ships with CCUI: a spinning globe with local times above the session list. Built with the
+       solution and copied to plugins\Globe\ next to CCUI.exe by CCUI.App.csproj; see docs/plugins.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Globe</RootNamespace>
+    <!-- Produces the deps.json the plugin loader resolves dependencies with. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Private=false: the contract ships with CCUI, so it is not copied into the plugin folder. -->
+    <ProjectReference Include="..\..\CCUI.Plugins\CCUI.Plugins.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Loaded from files next to the DLL: pack URIs do not resolve for a plugin in its own load context. -->
+    <None Include="Assets\earth.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\night.jpg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

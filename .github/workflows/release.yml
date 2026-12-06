@@ -66,6 +66,13 @@ jobs:
           dotnet publish CCUI.App/CCUI.App.csproj -c Release -r win-x64 --self-contained
           -p:Version=${{ steps.version.outputs.version }} -o ../artifacts/publish
 
+      # Bundled plugins go next to the exe, where the loader looks for them (docs/plugins.md).
+      - name: Publish the bundled plugins
+        working-directory: src
+        run: >
+          dotnet publish Plugins/Globe/Globe.csproj -c Release
+          -p:Version=${{ steps.version.outputs.version }} -o ../artifacts/publish/plugins/Globe
+
       - name: Install vpk
         run: dotnet tool install -g vpk --version 1.2.161
 

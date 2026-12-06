@@ -7,9 +7,38 @@ tool result and system message as it lands in a transcript.
 ## Where plugins live
 
 `%LOCALAPPDATA%\CCUI\plugins\<Name>\`: one folder per plugin, holding the plugin DLL (named like the folder by
-preference), its `deps.json` and any dependencies. Extra folders can be listed under `Plugins:Directories`;
-`Plugins:Enabled=false` turns loading off. The settings page has a Plugins section that shows the folder and which
-plugins were found, loaded or failed.
+preference), its `deps.json` and any dependencies. Extra folders can be listed under `Plugins:Directories`, and
+the plugins that ship with CCUI sit in `plugins\<Name>\` next to `CCUI.exe`. Folders are searched in that order,
+and a folder name already loaded from an earlier place is skipped, so a copy in your own plugins folder overrides a
+bundled plugin of the same name. `Plugins:Enabled=false` turns loading off. The settings page has a Plugins section
+that shows the folder and which plugins were found, loaded or failed.
+
+## The Globe plugin
+
+`src/Plugins/Globe` ships with CCUI and doubles as the worked example: a globe above the session list, lit for day
+and night as of now (NASA's Blue Marble by day, its city lights by night, blended along the real terminator and
+redrawn every minute), with a marker per location and each location's local time below. It turns slowly on its
+own; a click stops or starts that, a sideways drag spins it about its axis, a flick makes it coast. Building the
+solution copies it to `plugins\Globe\` next to the exe, and the release workflow publishes it into the installer.
+
+Its settings live under `PluginSettings:Globe` in `%LOCALAPPDATA%\CCUI\appsettings.user.json`:
+
+```jsonc
+{
+  "PluginSettings": {
+    "Globe": {
+      "Spin": true,
+      "Locations": [
+        { "Name": "Montreal", "TimeZone": "America/Toronto", "Latitude": 45.50, "Longitude": -73.57 },
+        { "Name": "Tokyo", "TimeZone": "Asia/Tokyo", "Latitude": 35.68, "Longitude": 139.69 }
+      ]
+    }
+  }
+}
+```
+
+Time zones are IANA names. Without a `Locations` list it shows Montreal, Oberbettingen, Dubai, Johannesburg and
+Sydney. The globe stops turning when `Appearance:Animations` is off.
 
 Plugins are found by type: every class implementing `CCUI.Plugins.ICcuiPlugin` is created with its parameterless
 constructor, on the UI thread, and `Initialize` is called with an `IPluginHost`. A plugin that throws is listed with
